@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+<title>Panel Stores</title>
+<style>
+:root{--bg:#080d19;--card:#111827;--muted:#9aa8ba;--line:rgba(255,255,255,.12);--cyan:#a8f1ff;--purple:#a99aff;--green:#42dfb4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 15%,#291c4d 0,transparent 40%),radial-gradient(ellipse at 10% 40%,#10313b 0,transparent 38%),var(--bg);color:#f4f7fb;font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+header{max-width:1100px;margin:auto;padding:28px 22px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:25px;font-weight:800;letter-spacing:.3px}.brand span{color:#b7aaff}.sub{color:var(--muted);font-size:13px;margin-top:6px}
+main{max-width:1100px;margin:auto;padding:16px 22px 35px}
+.toolbar{display:flex;gap:12px;margin:12px 0 24px;flex-wrap:wrap}.search{flex:1;min-width:190px;background:#111827;border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:white;font-size:15px;outline:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.app{background:linear-gradient(135deg,rgba(24,42,53,.88),rgba(29,24,52,.92));border:1px solid var(--line);border-radius:28px;padding:24px;min-height:260px;box-shadow:0 14px 35px rgba(0,0,0,.16);display:flex;flex-direction:column}
+.app-icon{width:110px;height:110px;border-radius:30px;display:grid;place-items:center;font-size:40px;font-weight:800;color:white;background:linear-gradient(135deg,#2bb7bd,#087e91);border:1px solid #ffffff45;margin-bottom:16px;overflow:hidden}
+.app-icon img{width:100%;height:100%;object-fit:cover}.app h2{font-size:21px;margin:0 0 8px}.tag{color:var(--muted);font-size:15px;margin-bottom:14px}.status{color:#b6d9e2;font-size:14px;margin-bottom:18px}.dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--green);margin-right:9px}
+.install{margin-top:auto;border:0;border-radius:22px;padding:18px 12px;background:linear-gradient(100deg,#a7efff,#aa91f8);color:#07111f;font-weight:800;font-size:20px;text-decoration:none;text-align:center;display:block}
+.admin-wrap{display:flex;justify-content:flex-end;margin:36px 0 70px}.admin-btn,.secondary,.danger{border:1px solid var(--line);background:#171d2b;color:#dce6f3;border-radius:15px;padding:13px 18px;font-size:16px;cursor:pointer}
+footer{text-align:center;color:#78869a;font-size:14px;padding:10px 0 35px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.76);z-index:5;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.panel{width:min(560px,100%);max-height:90vh;overflow:auto;background:#101827;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 25px 80px #0009}.panel h2{margin:0 0 18px}.field{display:block;width:100%;margin:8px 0 14px;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#080f1c;color:white;font-size:15px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.primary{border:0;background:linear-gradient(100deg,#a7efff,#aa91f8);color:#07111f;border-radius:12px;padding:13px 18px;font-weight:800;cursor:pointer}.danger{background:#3a1721;color:#ffdce3}.hint{font-size:12px;color:#9aa8ba;line-height:1.5}.app-row{border:1px solid var(--line);border-radius:13px;padding:12px;margin:10px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}.app-row small{color:var(--muted)}.error{color:#ff9ca8;font-size:14px;min-height:20px}
+@media(max-width:620px){header{padding:23px 18px 10px}main{padding:12px 18px 28px}.grid{gap:14px}.app{padding:18px;border-radius:24px;min-height:250px}.app-icon{width:78px;height:78px;border-radius:23px;font-size:30px}.app h2{font-size:17px}.tag,.status{font-size:13px}.install{font-size:17px;padding:17px 8px}.brand{font-size:22px}}
+@media(max-width:370px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">Panel <span>Stores</span></div><div class="sub">Your independent app collection</div></div></header>
+<main>
+  <div class="toolbar"><input id="search" class="search" placeholder="Search apps..." oninput="renderApps()"></div>
+  <section id="apps" class="grid"></section>
+  <div class="admin-wrap"><button class="admin-btn" onclick="openLogin()">⚙ Admin Panel</button></div>
+</main>
+<footer>© 2026 Panel Stores · Independent app collection</footer>
+
+<div class="modal" id="loginModal">
+ <div class="panel">
+  <h2>Admin Login</h2>
+  <input id="loginEmail" class="field" type="email" placeholder="Email">
+  <input id="loginPassword" class="field" type="password" placeholder="Password">
+  <div id="loginError" class="error"></div>
+  <div class="actions"><button class="primary" onclick="login()">Login</button><button class="secondary" onclick="closeModal('loginModal')">Cancel</button></div>
+ </div>
+</div>
+
+<div class="modal" id="adminModal">
+ <div class="panel">
+  <h2>Admin Panel</h2>
+  <p class="hint">यहाँ से Apps जोड़ें, बदलें या हटाएँ। बदलाव इसी ब्राउज़र/डिवाइस में सेव होंगे।</p>
+  <input id="appName" class="field" placeholder="App name">
+  <input id="appTag" class="field" placeholder="Category / subtitle (e.g. Featured app)">
+  <input id="appIcon" class="field" placeholder="Icon letters (e.g. FS) or image URL">
+  <input id="appUrl" class="field" placeholder="Download URL (https://...)">
+  <input id="appVideo" class="field" placeholder="Preview video URL (optional)">
+  <div class="actions"><button class="primary" onclick="saveApp()">Save App</button><button class="secondary" onclick="resetForm()">Clear</button><button class="secondary" onclick="logout()">Logout</button></div>
+  <div id="adminList"></div>
+  <div class="actions"><button class="secondary" onclick="exportApps()">Export Apps JSON</button><button class="secondary" onclick="closeModal('adminModal')">Close</button></div>
+  <p class="hint">ध्यान दें: यह साधारण HTML पासवर्ड लॉक है, सुरक्षित सर्वर लॉगिन नहीं। कोड देखने वाला व्यक्ति पासवर्ड ढूँढ सकता है।</p>
+ </div>
+</div>
+
+<script>
+// CHANGE THESE TWO VALUES before publishing.
+// This is a basic front-end lock only. The credentials are visible in the website source.
+const ADMIN_EMAIL = "admin@panelstores.com";
+const ADMIN_PASSWORD = "Panel@12345";
+
+const starterApps = [
+ {id:1,name:"CLT Panel",tag:"Featured app",icon:"CL",url:"https://example.com/your-app.apk"},
+ {id:2,name:"Spacex Macro Panel",tag:"Featured app",icon:"SM",url:"https://example.com/your-app.apk"},
+ {id:3,name:"Freestyle Sensi",tag:"Featured app",icon:"FS",url:"https://example.com/your-app.apk"},
+ {id:4,name:"Foccus GG Panel",tag:"Featured app",icon:"FG",url:"https://example.com/your-app.apk"},
+ {id:5,name:"Naruto 2 Panel",tag:"Featured app",icon:"N2",url:"https://example.com/your-app.apk"},
+ {id:6,name:"Indus GG Panel",tag:"Featured app",icon:"IG",url:"https://example.com/your-app.apk"}
+];
+let apps = JSON.parse(localStorage.getItem("panelStoresApps") || "null") || starterApps;
+let editingId = null, loggedIn = false;
+function saveLocal(){localStorage.setItem("panelStoresApps",JSON.stringify(apps))}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderApps(){
+ const q=(document.getElementById("search").value||"").toLowerCase();
+ const list=apps.filter(a=>(a.name+" "+a.tag).toLowerCase().includes(q));
+ document.getElementById("apps").innerHTML=list.map(a=>{
+  const icon=String(a.icon||"").startsWith("http")?`<img src="${safe(a.icon)}" alt="">`:safe(a.icon||a.name.slice(0,2).toUpperCase());
+  return `<article class="app"><div class="app-icon">${icon}</div><h2>${safe(a.name)}</h2><div class="tag">${safe(a.tag||"App")}</div><div class="status"><span class="dot"></span>Available now</div><a class="install" href="${safe(a.url||"#")}" target="_blank" rel="noopener">↓ Install</a></article>`;
+ }).join("") || '<p>No apps found.</p>';
+}
+function openLogin(){document.getElementById("loginError").textContent="";document.getElementById("loginModal").classList.add("show")}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+function login(){
+ const e=document.getElementById("loginEmail").value.trim(),p=document.getElementById("loginPassword").value;
+ if(e===ADMIN_EMAIL&&p===ADMIN_PASSWORD){loggedIn=true;closeModal("loginModal");document.getElementById("loginPassword").value="";renderAdmin();document.getElementById("adminModal").classList.add("show")}
+ else document.getElementById("loginError").textContent="गलत Email या Password";
+}
+function logout(){loggedIn=false;closeModal("adminModal");resetForm()}
+function resetForm(){editingId=null;["appName","appTag","appIcon","appUrl","appVideo"].forEach(id=>document.getElementById(id).value="")}
+function saveApp(){
+ if(!loggedIn)return;
+ const name=document.getElementById("appName").value.trim(),tag=document.getElementById("appTag").value.trim(),icon=document.getElementById("appIcon").value.trim(),url=document.getElementById("appUrl").value.trim(),video=document.getElementById("appVideo").value.trim();
+ if(!name||!url){alert("App name और Download URL भरें।");return}
+ if(editingId!==null){const a=apps.find(x=>x.id===editingId);Object.assign(a,{name,tag,icon,url,video})}
+ else apps.unshift({id:Date.now(),name,tag,icon,url,video});
+ saveLocal();resetForm();renderApps();renderAdmin();
+}
+function renderAdmin(){
+ document.getElementById("adminList").innerHTML="<h3>Manage Apps</h3>"+apps.map(a=>`<div class="app-row"><div><b>${safe(a.name)}</b><br><small>${safe(a.tag||"")}</small></div><div><button class="secondary" onclick="editApp(${a.id})">Edit</button> <button class="danger" onclick="deleteApp(${a.id})">Delete</button></div></div>`).join("");
+}
+function editApp(id){if(!loggedIn)return;const a=apps.find(x=>x.id===id);editingId=id;document.getElementById("appName").value=a.name;document.getElementById("appTag").value=a.tag||"";document.getElementById("appIcon").value=a.icon||"";document.getElementById("appUrl").value=a.url||"";document.getElementById("appVideo").value=a.video||"";window.scrollTo(0,0)}
+function deleteApp(id){if(!loggedIn)return;if(confirm("इस App को हटाना है?")){apps=apps.filter(a=>a.id!==id);saveLocal();renderApps();renderAdmin()}}
+function exportApps(){if(!loggedIn)return;const blob=new Blob([JSON.stringify(apps,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="panel-stores-apps.json";a.click();URL.revokeObjectURL(a.href)}
+renderApps();
+</script>
+</body>
+</html>
